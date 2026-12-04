@@ -1,0 +1,14 @@
+{
+	"name": "backend",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"start": "supabase start",
+		"stop": "supabase stop",
+		"status": "supabase status"
+	},
+	"devDependencies": {
+		"supabase": "3.5.0"
+	}
+}

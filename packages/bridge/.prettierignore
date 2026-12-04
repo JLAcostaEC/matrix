@@ -1,0 +1,14 @@
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+bun.lock
+bun.lockb
+/static/
+/project.inlang/.lix/
+/project.inlang/.meta.json
+/project.inlang/README.md
+/.wrangler/
+/worker-configuration.d.ts
+/src/lib/paraglide/
+/playwright-report/
+/test-results/

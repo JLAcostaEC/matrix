@@ -1,0 +1,7 @@
+{
+  "imports": {
+    "@pdfme/common": "npm:@pdfme/common@6.2.8",
+    "@pdfme/generator": "https://esm.sh/@pdfme/generator@6.2.8",
+    "@pdfme/schemas": "https://esm.sh/@pdfme/schemas@6.2.8"
+  }
+}

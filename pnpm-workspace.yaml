@@ -1,0 +1,23 @@
+packages:
+  - 'packages/*'
+
+allowBuilds:
+  sharp: true
+  esbuild: true
+engineStrict: true
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-oauth-provider@1.4.0'
+  - '@sveltejs/adapter-cloudflare@9.0.1'
+permissions:
+  '@sveltejs/vite-devtools-svelte':
+    skills: [vite-devtools-svelte-perf-audit, vite-devtools-svelte-perf-fix]
+  fluentui-svelte:
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills

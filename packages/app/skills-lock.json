@@ -1,0 +1,26 @@
+{
+	"skills": {
+		"fluentui-svelte": {
+			"computedHash": "7d38f516173dbd7e4509914b4fd48f2ff3c97b851a1cd8d171ca8d72fce9110c",
+			"skillPath": "skills/fluentui-svelte/SKILL.md",
+			"source": "fluentui-svelte",
+			"sourceType": "node_modules",
+			"version": "0.8.2"
+		},
+		"vite-devtools-svelte-perf-audit": {
+			"computedHash": "60fd31577bc1e0326dfea98eb5471471584885708994b7c64bbcf2e6ec96fbd3",
+			"skillPath": "skills/vite-devtools-svelte-perf-audit/SKILL.md",
+			"source": "@sveltejs/vite-devtools-svelte",
+			"sourceType": "node_modules",
+			"version": "0.11.0"
+		},
+		"vite-devtools-svelte-perf-fix": {
+			"computedHash": "d29cc6061bd0f82c43e9c1fcb44f47995c73cc8279ee754185e753c106947b7a",
+			"skillPath": "skills/vite-devtools-svelte-perf-fix/SKILL.md",
+			"source": "@sveltejs/vite-devtools-svelte",
+			"sourceType": "node_modules",
+			"version": "0.11.0"
+		}
+	},
+	"version": 2
+}
