@@ -171,9 +171,9 @@
 	"party_euro": "Euro (EUR)",
 	"party_public_note": "Nota pública",
 	"party_private_note": "Nota privada",
-	"party_select": "Selecciona una opción",
 	"party_invalid": "Revisa este campo.",
-	"party_required": "Campo obligatorio",
+	"party_invalid_email": "Ingresa una dirección de correo válida.",
+	"party_invalid_website": "Ingresa una dirección web válida que empiece con http:// o https://.",
 	"party_review": "Revisa los campos marcados.",
 	"party_register": "Registrar",
 	"party_cancel": "Cancelar",
@@ -247,7 +247,10 @@
 	"party_merge_target": "Tercero de destino",
 	"party_merge_confirm": "Mueve los contactos, cuentas, documentos y proyectos de {name} al tercero seleccionado.",
 	"party_discounts": "Descuentos",
-	"party_day": "Día",
-	"party_month": "Mes",
-	"party_year": "Año"
+	"field_required": "Campo obligatorio",
+	"field_more_information": "Más información",
+	"field_select": "Selecciona una opción",
+	"field_day": "Día",
+	"field_month": "Mes",
+	"field_year": "Año"
 }

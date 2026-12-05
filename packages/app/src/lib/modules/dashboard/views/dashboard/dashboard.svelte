@@ -11,10 +11,10 @@
 		orderTrends,
 		sales,
 		transactions
-	} from '../data/summary.js';
-	import DashboardChart from '../ui/dashboard-chart.svelte';
-	import SalesOrders from '../ui/sales-orders.svelte';
-	import TrendCard from '../ui/trend-card.svelte';
+	} from '../../data/summary.js';
+	import DashboardChart from '../../ui/dashboard-chart/dashboard-chart.svelte';
+	import SalesOrders from '../../ui/sales-orders/sales-orders.svelte';
+	import TrendCard from '../../ui/trend-card/trend-card.svelte';
 
 	const total = sales.reduce((sum, item) => sum + item.value, 0);
 	const salesColors = $derived(

@@ -22,6 +22,7 @@
 		SegmentedControlItem,
 		SideNav,
 		SideNavItem,
+		ScrollBar,
 		TitleBar,
 		TitleBarLeftControls,
 		TitleBarRightControls
@@ -98,6 +99,7 @@
 	let maximized = $state(false);
 	let active = $state(true);
 	let windowError = $state(false);
+	let scrollTarget: HTMLElement | null = $state(null);
 
 	async function runWindowAction(action: () => Promise<unknown>) {
 		try {
@@ -236,13 +238,7 @@
 									{#snippet children({ state, menuTriggerProps })}
 										<Button
 											{...menuTriggerProps}
-											as="button"
-											bind:ref={
-												() => (state.ref instanceof HTMLButtonElement ? state.ref : null),
-												(element: HTMLButtonElement | null) => {
-													state.ref = element;
-												}
-											}
+											bind:ref={state.ref as any}
 											class={['shell-control', menuTriggerProps.class]}
 											appearance="subtle"
 											aria-label="Settings"
@@ -251,7 +247,7 @@
 										</Button>
 									{/snippet}
 								</MenuTrigger>
-								<MenuPopover>
+								<MenuPopover placement="bottom-end">
 									<MenuList>
 										<MenuItem>Preferences</MenuItem>
 										<MenuItem>Keyboard shortcuts</MenuItem>
@@ -310,9 +306,7 @@
 						as="button"
 						label={collapsed ? m.expand_panel() : m.close_panel()}
 						icon={PanelLeftContractRegular}
-						onclick={() => {
-							collapsed = !collapsed;
-						}}
+						onclick={() => (collapsed = !collapsed)}
 					/>
 				{/snippet}
 			</SideNav>
@@ -321,7 +315,7 @@
 		{#if minimal}
 			{@render children()}
 		{:else}
-			<AppSurface>
+			<AppSurface bind:ref={scrollTarget}>
 				{#if windowError}
 					<p role="status" class="window-error">
 						{m.window_error()}
@@ -330,6 +324,7 @@
 
 				{@render children()}
 			</AppSurface>
+			<ScrollBar scrollRef={scrollTarget} />
 		{/if}
 	</AppWindow>
 </div>

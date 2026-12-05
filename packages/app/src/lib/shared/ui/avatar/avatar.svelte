@@ -1,8 +1,9 @@
 <script lang="ts">
 	import PersonRegular from 'fluentui-icons-svelte/PersonRegular.svelte';
-	import { Avatar } from 'fluentui-svelte';
+	import { Avatar as FluentAvatar } from 'fluentui-svelte';
+	import type { AvatarProps } from './types.js';
 
-	let { name, file, size }: { name: string; file?: File; size: number } = $props();
+	let { name, file, size, decorative = false }: AvatarProps = $props();
 	let source = $state<string>();
 
 	$effect(() => {
@@ -18,28 +19,28 @@
 </script>
 
 {#if name || source}
-	<Avatar
-		class="party-avatar"
+	<FluentAvatar
+		class="app-avatar"
 		{name}
 		{size}
 		image={source ? { src: source } : undefined}
-		aria-hidden="true"
+		aria-hidden={decorative || undefined}
 	/>
 {:else}
-	<span class="party-logo" style:--logo-size={`${size}px`} aria-hidden="true">
+	<span class="avatar-placeholder" style:--avatar-size={`${size}px`} aria-hidden="true">
 		<PersonRegular width="42%" height="42%" />
 	</span>
 {/if}
 
 <style>
-	:global(.party-avatar .fs-avatar-image) {
+	:global(.app-avatar .fs-avatar-image) {
 		object-fit: cover;
 	}
-	.party-logo {
+	.avatar-placeholder {
 		display: grid;
 		place-items: center;
-		inline-size: var(--logo-size);
-		block-size: var(--logo-size);
+		inline-size: var(--avatar-size);
+		block-size: var(--avatar-size);
 		border-radius: 50%;
 		background: var(--fs-system-neutral-bg);
 		color: var(--fs-text-secondary);

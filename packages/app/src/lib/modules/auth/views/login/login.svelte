@@ -2,7 +2,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import { APP_NAME } from '#shared/utils/constants.js';
 	import { Button, Card, Divider, Hyperlink, TextBox } from 'fluentui-svelte';
-	import ring from '../assets/login-ring.svg';
+	import ring from '../../assets/login-ring.svg';
 
 	let { onContinue }: { onContinue: () => void } = $props();
 	let mode = $state<'signIn' | 'reset' | 'change'>('signIn');

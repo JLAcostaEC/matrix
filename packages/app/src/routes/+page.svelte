@@ -2,7 +2,7 @@
 	import * as m from '#lib/paraglide/messages.js';
 	import AppLoader from '#lib/shared/ui/app-loader.svelte/app-loader.svelte';
 	import AppShell from '#shared/ui/app-shell/app-shell.svelte';
-	import Login from '#modules/auth/views/login.svelte';
+	import Login from '#modules/auth/views/login/login.svelte';
 	import { demoParties } from '#modules/third-parties/data/summary.js';
 	import type { PartyRecord } from '#modules/third-parties/types/party.js';
 

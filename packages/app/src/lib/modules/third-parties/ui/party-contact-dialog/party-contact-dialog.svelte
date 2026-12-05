@@ -1,5 +1,6 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
+	import FormField from '#shared/ui/form-field/form-field.svelte';
 	import PersonRegular from 'fluentui-icons-svelte/PersonRegular.svelte';
 	import {
 		Button,
@@ -18,9 +19,8 @@
 		partyAttachmentMaxSize,
 		partyDocumentTypes,
 		statuses
-	} from '../data/options.js';
-	import type { PartyContact } from '../types/party.js';
-	import PartyField from './party-field.svelte';
+	} from '../../data/options.js';
+	import type { PartyContact } from '../../types/party.js';
 
 	let {
 		partyName,
@@ -78,28 +78,23 @@
 							justify
 						>
 							<div class="fields">
-								<PartyField label={m.party_contact_name()} bind:value={draft.name} required />
-								<PartyField
+								<FormField label={m.party_contact_name()} bind:value={draft.name} required />
+								<FormField
 									label={m.party_status()}
 									options={statuses}
 									bind:value={draft.status}
 									required
 								/>
-								<PartyField
+								<FormField
 									label={m.party_contact_role()}
 									options={contactRoles}
 									bind:value={draft.role}
 									required
 								/>
-								<PartyField
-									label={m.party_email()}
-									type="email"
-									bind:value={draft.email}
-									required
-								/>
-								<PartyField label={m.party_phone()} type="tel" bind:value={draft.phone} required />
+								<FormField label={m.party_email()} type="email" bind:value={draft.email} required />
+								<FormField label={m.party_phone()} type="tel" bind:value={draft.phone} required />
 								<div class="wide">
-									<PartyField label={m.party_private_note()} bind:value={draft.note} multiline />
+									<FormField label={m.party_private_note()} bind:value={draft.note} multiline />
 								</div>
 								<div class="wide">
 									<FileUploader

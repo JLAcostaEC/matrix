@@ -1,6 +1,8 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
+	import Avatar from '#shared/ui/avatar/avatar.svelte';
+	import FormField from '#shared/ui/form-field/form-field.svelte';
 	import ArrowDownloadRegular from 'fluentui-icons-svelte/ArrowDownloadRegular.svelte';
 	import DeleteRegular from 'fluentui-icons-svelte/DeleteRegular.svelte';
 	import EditRegular from 'fluentui-icons-svelte/EditRegular.svelte';
@@ -54,18 +56,17 @@
 		partyTypes,
 		paymentPlans,
 		statuses
-	} from '../data/options.js';
-	import { getPartyProfile } from '../data/party-profile.js';
+	} from '../../data/options.js';
+	import { getPartyProfile } from '../../data/party-profile.js';
 	import type {
 		PartyContact,
 		PartyPayment,
 		PartyProfile,
 		PartyProject,
 		PartyRecord
-	} from '../types/party.js';
-	import PartyAvatar from '../ui/party-avatar.svelte';
-	import PartyContactDialog from '../ui/party-contact-dialog.svelte';
-	import PartyField from '../ui/party-field.svelte';
+	} from '../../types/party.js';
+	import PartyContactDialog from '../../ui/party-contact-dialog/party-contact-dialog.svelte';
+	import type { PartyDetailProps, PartyEditor, PartyRemoval } from './types.js';
 
 	const id = $props.id();
 	const panelId = id + '-panel';
@@ -88,22 +89,10 @@
 		{ key: 'telegram', label: m.party_send_telegram }
 	] as const;
 
-	let {
-		record,
-		records,
-		onChange,
-		onBack
-	}: {
-		record: PartyRecord;
-		records: PartyRecord[];
-		onChange: (records: PartyRecord[]) => void;
-		onBack: () => void;
-	} = $props();
+	let { record, records, onChange, onBack }: PartyDetailProps = $props();
 
 	let activeTab = $state('info');
-	let editor = $state<
-		'info' | 'payment' | 'project' | 'documents' | 'remove' | 'delete' | 'merge'
-	>();
+	let editor = $state<PartyEditor>();
 	let info = $state({
 		name: '',
 		nature: '',
@@ -134,7 +123,7 @@
 	});
 	let selectedFiles = $state<FileUploaderFile[]>([]);
 	let contactEditor = $state<PartyContact | null | undefined>(undefined);
-	let removal = $state<{ name: string; run: () => void }>();
+	let removal = $state<PartyRemoval>();
 	let mergeTarget = $state('');
 
 	const profile = $derived(getPartyProfile(record));
@@ -411,7 +400,7 @@
 				tabindex="0"
 			>
 				<header class="summary">
-					<PartyAvatar name="" file={record.logo} size={76} />
+					<Avatar name="" file={record.logo} size={76} decorative />
 					<div class="identity">
 						<h1>{record.name}</h1>
 						<dl>
@@ -625,7 +614,7 @@
 					<div class="columns settings">
 						<Expander expanded justify header={m.party_general()} Icon={SettingsRegular}>
 							<div class="settings-body">
-								<PartyField
+								<FormField
 									label={m.party_default_payment()}
 									options={paymentPlans}
 									value={profile.preferences.paymentPlan}
@@ -718,80 +707,76 @@
 				<DialogContent>
 					{#if editor === 'info'}
 						<div class="editor-fields">
-							<PartyField label={m.party_name()} bind:value={info.name} required />
-							<PartyField label={m.party_nature()} bind:value={info.nature} />
-							<PartyField
+							<FormField label={m.party_name()} bind:value={info.name} required />
+							<FormField label={m.party_nature()} bind:value={info.nature} />
+							<FormField
 								label={m.party_type()}
 								options={partyTypes}
 								bind:value={info.type}
 								required
 							/>
-							<PartyField
+							<FormField
 								label={m.party_legal_type()}
 								options={legalTypes}
 								bind:value={info.legalType}
 								required
 							/>
-							<PartyField
+							<FormField
 								label={m.party_status()}
 								options={statuses}
 								bind:value={info.status}
 								required
 							/>
-							<PartyField
+							<FormField
 								label={m.party_country_origin()}
 								options={countries}
 								bind:value={info.country}
 							/>
-							<PartyField
+							<FormField
 								label={m.party_currency()}
 								options={currencies}
 								bind:value={info.currency}
 							/>
-							<PartyField label={m.party_address()} bind:value={info.address} />
+							<FormField label={m.party_address()} bind:value={info.address} />
 							<div class="wide">
-								<PartyField
-									label={m.party_private_note()}
-									bind:value={info.privateNote}
-									multiline
-								/>
+								<FormField label={m.party_private_note()} bind:value={info.privateNote} multiline />
 							</div>
 						</div>
 					{:else if editor === 'payment'}
 						<div class="editor-fields">
-							<PartyField label={m.party_bank()} bind:value={payment.bank} required />
-							<PartyField
+							<FormField label={m.party_bank()} bind:value={payment.bank} required />
+							<FormField
 								label={m.party_account_type()}
 								options={accountTypes}
 								bind:value={payment.type}
 								required
 							/>
-							<PartyField label={m.party_account_number()} bind:value={payment.number} required />
-							<PartyField label={m.party_swift()} bind:value={payment.swift} />
-							<PartyField label={m.party_email()} type="email" bind:value={payment.email} />
+							<FormField label={m.party_account_number()} bind:value={payment.number} required />
+							<FormField label={m.party_swift()} bind:value={payment.swift} />
+							<FormField label={m.party_email()} type="email" bind:value={payment.email} />
 						</div>
 					{:else if editor === 'project'}
 						<div class="editor-fields">
-							<PartyField label={m.party_project()} bind:value={project.name} required />
-							<PartyField
+							<FormField label={m.party_project()} bind:value={project.name} required />
+							<FormField
 								label={m.party_supervisor()}
 								options={owners}
 								bind:value={project.supervisor}
 							/>
-							<PartyField
+							<FormField
 								label={m.party_progress()}
 								type="number"
 								bind:value={project.progress}
 								required
 							/>
-							<PartyField
+							<FormField
 								label={m.party_progress_total()}
 								type="number"
 								bind:value={project.total}
 								required
 							/>
-							<PartyField label={m.party_start_date()} type="date" bind:value={project.start} />
-							<PartyField label={m.party_due_date()} type="date" bind:value={project.due} />
+							<FormField label={m.party_start_date()} type="date" bind:value={project.start} />
+							<FormField label={m.party_due_date()} type="date" bind:value={project.due} />
 						</div>
 						{#if projectInvalid}<p role="status">{m.party_review()}</p>{/if}
 					{:else if editor === 'documents'}
@@ -819,7 +804,7 @@
 						<p>{m.party_delete_confirm({ name: record.name })}</p>
 					{:else if editor === 'merge'}
 						<p>{m.party_merge_confirm({ name: record.name })}</p>
-						<PartyField
+						<FormField
 							label={m.party_merge_target()}
 							options={mergeOptions}
 							bind:value={mergeTarget}

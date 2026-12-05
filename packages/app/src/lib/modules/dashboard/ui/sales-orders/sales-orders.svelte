@@ -12,7 +12,7 @@
 		TableHeaderCell,
 		TableRow
 	} from 'fluentui-svelte';
-	import { formatNumber, formatOrderDate, orders, orderStatuses } from '../data/summary.js';
+	import { formatNumber, formatOrderDate, orders, orderStatuses } from '../../data/summary.js';
 </script>
 
 <Card as="section" orientation="vertical" class="dashboard-card">

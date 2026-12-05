@@ -3,8 +3,8 @@
 	import { prefersDark } from '#shared/utils/theme.svelte.js';
 	import type { ChartConfiguration, TooltipItem } from 'chart.js';
 	import { Card } from 'fluentui-svelte';
-	import { formatNumber, type incomeTrends } from '../data/summary.js';
-	import DashboardChart from './dashboard-chart.svelte';
+	import { formatNumber, type incomeTrends } from '../../data/summary.js';
+	import DashboardChart from '../dashboard-chart/dashboard-chart.svelte';
 
 	let {
 		title,

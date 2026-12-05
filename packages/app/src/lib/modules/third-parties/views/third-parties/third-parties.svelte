@@ -1,8 +1,9 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import TrendCard from '#modules/dashboard/ui/trend-card.svelte';
+	import TrendCard from '#modules/dashboard/ui/trend-card/trend-card.svelte';
 	import StatsCard from '#shared/composables/stats-card/stats-card.svelte';
+	import Avatar from '#shared/ui/avatar/avatar.svelte';
 	import DocumentRegular from 'fluentui-icons-svelte/DocumentRegular.svelte';
 	import PeopleTeamRegular from 'fluentui-icons-svelte/PeopleTeamRegular.svelte';
 	import PersonRegular from 'fluentui-icons-svelte/PersonRegular.svelte';
@@ -19,16 +20,16 @@
 		TableHeaderCell,
 		TableRow
 	} from 'fluentui-svelte';
-	import { legalTypes, optionLabel, owners, partyTypes, statuses } from '../data/options.js';
-	import { partyTrends, quoteMetrics } from '../data/summary.js';
-	import type { PartyRecord } from '../types/party.js';
-	import NewPartyDialog from '../ui/new-party-dialog.svelte';
-	import PartyAvatar from '../ui/party-avatar.svelte';
-	import PartyDetail from './party-detail.svelte';
+	import { legalTypes, optionLabel, owners, partyTypes, statuses } from '../../data/options.js';
+	import { partyTrends, quoteMetrics } from '../../data/summary.js';
+	import type { PartyRecord } from '../../types/party.js';
+	import NewPartyDialog from '../../ui/new-party-dialog/new-party-dialog.svelte';
+	import PartyDetail from '../party-detail/party-detail.svelte';
+	import type { ThirdPartiesProps } from './types.js';
 
 	const pageSizes = [10, 25, 50];
 	const id = $props.id();
-	let { records = $bindable() }: { records: PartyRecord[] } = $props();
+	let { records = $bindable() }: ThirdPartiesProps = $props();
 	let pageSize = $state('50');
 	let page = $state(1);
 	let created = $state(false);
@@ -97,7 +98,7 @@
 					<TableRow>
 						<TableCell onclick={() => (selectedPartyId = party.id)}>
 							<div class="identity">
-								<PartyAvatar name={party.name} file={party.logo} size={24} />
+								<Avatar name={party.name} file={party.logo} size={24} decorative />
 								{party.name}
 							</div>
 						</TableCell>
@@ -122,7 +123,8 @@
 							{:else}
 								{@const owner = optionLabel(owners, party.owner)}
 								<div class="identity">
-									<PartyAvatar name={owner} size={22} /><span>{owner}</span>
+									<Avatar name={owner} size={22} decorative />
+									<span>{owner}</span>
 								</div>
 							{/if}
 						</TableCell>

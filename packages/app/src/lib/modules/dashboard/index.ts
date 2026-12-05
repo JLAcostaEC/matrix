@@ -1,1 +1,1 @@
-export { default as Dashboard } from './views/dashboard.svelte';
+export { default as Dashboard } from './views/dashboard/dashboard.svelte';

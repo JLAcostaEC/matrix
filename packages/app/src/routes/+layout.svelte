@@ -4,6 +4,7 @@
 	import AppTransitions from '#shared/ui/app-transitions/app-transitions.svelte';
 	import { FluentUISvelte } from 'fluentui-svelte';
 	import { ModeWatcher } from 'mode-watcher';
+	import './app.css';
 	import 'fluentui-svelte/reset.css';
 	import 'fluentui-svelte/theme.css';
 	import 'fluentui-svelte/typography.css';
@@ -45,10 +46,5 @@
 	:is(html:has(.dark), html.dark):root {
 		--fs-text-on-accent-primary: #fff;
 		--fs-text-on-accent-secondary: #fff;
-	}
-	:global(body) {
-		margin: 0;
-		font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
-		color: var(--fs-text-primary);
 	}
 </style>

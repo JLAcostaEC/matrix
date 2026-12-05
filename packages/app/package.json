@@ -37,6 +37,7 @@
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
+		"@floating-ui/dom": "^1.8.0",
 		"@inlang/paraglide-js": "^3.2.2",
 		"@mdsvex/plugin-anchors": "^0.1.0",
 		"@mdsvex/plugin-callouts": "^0.1.0",

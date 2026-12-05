@@ -1,3 +1,4 @@
+import * as m from '#lib/paraglide/messages.js';
 import { z } from 'zod';
 import {
 	accountTypes,
@@ -13,11 +14,13 @@ import {
 } from './options.js';
 
 const text = z.string().trim();
-const required = text.min(1);
-const email = z.email();
+const required = text.min(1, { error: () => m.field_required() });
+const email = z.email({ error: () => m.party_invalid_email() });
 
 function choice(options: readonly PartyOption[]) {
-	return z.string().refine((value) => options.some((option) => option.value === value));
+	return z.string().refine((value) => options.some((option) => option.value === value), {
+		error: () => m.party_invalid()
+	});
 }
 
 const accountSchema = z.object({
@@ -44,10 +47,12 @@ export const partySchema = z.object({
 	address: text,
 	accounts: z.array(accountSchema).default([]),
 	emails: text.refine(
-		(value) => !value || value.split(',').every((item) => email.safeParse(item.trim()).success)
+		(value) => !value || value.split(',').every((item) => email.safeParse(item.trim()).success),
+		{ error: () => m.party_invalid_email() }
 	),
 	website: text.refine(
-		(value) => !value || z.url({ protocol: /^https?$/ }).safeParse(value).success
+		(value) => !value || z.url({ protocol: /^https?$/ }).safeParse(value).success,
+		{ error: () => m.party_invalid_website() }
 	),
 	phone: text,
 	whatsapp: text,
