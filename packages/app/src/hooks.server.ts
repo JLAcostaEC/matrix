@@ -9,8 +9,8 @@ export const handle: Handle = ({ event, resolve }) =>
 			{
 				transformPageChunk: ({ html }) =>
 					html.replace(
-						'<html lang="es" dir="ltr">',
-						`<html lang="${locale}" dir="${getTextDirection(locale)}">`
+						'<html lang="es" dir="ltr" data-overlayscrollbars-initialize>',
+						`<html lang="${locale}" dir="${getTextDirection(locale)}" data-overlayscrollbars-initialize>`
 					)
 			}
 		)
