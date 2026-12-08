@@ -30,7 +30,6 @@
 	},
 	"license": "MIT",
 	"dependencies": {
-		"@ssgoi/svelte": "7.5.1",
 		"@tauri-apps/api": "^2.13.0",
 		"@tauri-apps/plugin-opener": "^2.7.3",
 		"mode-watcher": "^1.1.0"

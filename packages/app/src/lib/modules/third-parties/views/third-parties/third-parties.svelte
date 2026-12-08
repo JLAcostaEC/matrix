@@ -4,6 +4,7 @@
 	import TrendCard from '#modules/dashboard/ui/trend-card/trend-card.svelte';
 	import StatsCard from '#shared/composables/stats-card/stats-card.svelte';
 	import Avatar from '#shared/ui/avatar/avatar.svelte';
+	import { getViewTransition } from '#shared/utils/view-transition.js';
 	import DocumentRegular from 'fluentui-icons-svelte/DocumentRegular.svelte';
 	import PeopleTeamRegular from 'fluentui-icons-svelte/PeopleTeamRegular.svelte';
 	import PersonRegular from 'fluentui-icons-svelte/PersonRegular.svelte';
@@ -29,10 +30,12 @@
 
 	const pageSizes = [10, 25, 50];
 	const id = $props.id();
+	const { navigate, getScrollTop } = getViewTransition();
 	let { records }: ThirdPartiesProps = $props();
 	let pageSize = $state('50');
 	let page = $state(1);
 	let selectedPartyId = $state<string>();
+	let listScrollTop = 0;
 
 	const dateFormatter = $derived(new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short' }));
 	const selectedParty = $derived(records.find((party) => party.id === selectedPartyId));
@@ -71,6 +74,11 @@
 		void pageSize;
 		page = 1;
 	});
+
+	function openParty(partyId: string) {
+		listScrollTop = getScrollTop();
+		navigate(() => (selectedPartyId = partyId));
+	}
 </script>
 
 {#snippet partyTable(rows: readonly PartyRecord[], headingId: string, recent = false)}
@@ -89,7 +97,7 @@
 			<TableBody>
 				{#each rows as party (party.id)}
 					<TableRow>
-						<TableCell onclick={() => (selectedPartyId = party.id)}>
+						<TableCell onclick={() => openParty(party.id)}>
 							<div class="identity">
 								<Avatar name={party.name} file={party.logo} size={24} decorative />
 								{party.name}
@@ -133,13 +141,17 @@
 {/snippet}
 
 {#if selectedParty}
-	<main class="detail" data-ssgoi-transition="/app/third-party-detail">
+	<main class="detail">
 		{#key selectedParty.id}
-			<PartyDetail record={selectedParty} {records} onBack={() => (selectedPartyId = undefined)} />
+			<PartyDetail
+				record={selectedParty}
+				{records}
+				onBack={() => navigate(() => (selectedPartyId = undefined), listScrollTop)}
+			/>
 		{/key}
 	</main>
 {:else}
-	<main class="parties" data-ssgoi-transition="/app/third-parties">
+	<main class="parties">
 		<header class="page-header"><h1>{m.nav_parties()}</h1></header>
 		<section class="metrics" aria-label={m.key_metrics()}>
 			{#each metrics as metric (metric.label)}

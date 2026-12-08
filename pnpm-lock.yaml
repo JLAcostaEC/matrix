@@ -187,9 +187,6 @@ importers:
 
   packages/app:
     dependencies:
-      '@ssgoi/svelte':
-        specifier: 7.5.1
-        version: 7.5.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))(vite@8.4.1))(svelte@5.60.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1))(svelte@5.60.2(@typescript-eslint/types@8.74.0))
       '@tauri-apps/api':
         specifier: ^2.13.0
         version: 2.13.0
@@ -1903,20 +1900,6 @@ packages:
 
   '@speed-highlight/core@1.2.24':
     resolution: {integrity: sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw==}
-
-  '@ssgoi/core@7.5.1':
-    resolution: {integrity: sha512-HI3PpoDew6vCIRyenihS51Ourpuz3kGHwNfmqWnIiaZVeMiV+1vefR54baL6PEUOAB66QkV78z7ZWjEe7N402A==}
-    engines: {node: '>=18.0.0'}
-
-  '@ssgoi/svelte@7.5.1':
-    resolution: {integrity: sha512-LmCXiPHbwhaZj483egHf3O+2zBK0CYSq3strFerEMPujXJT+0ZvKSsLZOdTQ8HWzAuO//NLxFw48M9X9sZO7KQ==}
-    engines: {node: '>=18.0.0'}
-    peerDependencies:
-      '@sveltejs/kit': '*'
-      svelte: ^5.0.0
-    peerDependenciesMeta:
-      '@sveltejs/kit':
-        optional: true
 
   '@standard-schema/spec@1.1.0':
     resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
@@ -5497,15 +5480,6 @@ snapshots:
   '@sindresorhus/is@7.2.0': {}
 
   '@speed-highlight/core@1.2.24': {}
-
-  '@ssgoi/core@7.5.1': {}
-
-  '@ssgoi/svelte@7.5.1(@sveltejs/kit@3.5.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))(vite@8.4.1))(svelte@5.60.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1))(svelte@5.60.2(@typescript-eslint/types@8.74.0))':
-    dependencies:
-      '@ssgoi/core': 7.5.1
-      svelte: 5.60.2(@typescript-eslint/types@8.74.0)
-    optionalDependencies:
-      '@sveltejs/kit': 3.5.0(@sveltejs/vite-plugin-svelte@7.3.3(svelte@5.60.2(@typescript-eslint/types@8.74.0))(vite@8.4.1))(svelte@5.60.2(@typescript-eslint/types@8.74.0))(typescript@6.0.3)(vite@8.4.1)
 
   '@standard-schema/spec@1.1.0': {}
 

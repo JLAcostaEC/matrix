@@ -22,7 +22,7 @@
 	}
 </script>
 
-<main class="login" aria-labelledby="login-title" data-ssgoi-transition="/app/login">
+<main class="login" aria-labelledby="login-title">
 	<div class="rings" aria-hidden="true">
 		<img class="ring ring-first" src={ring} alt="" />
 		<img class="ring ring-second" src={ring} alt="" />

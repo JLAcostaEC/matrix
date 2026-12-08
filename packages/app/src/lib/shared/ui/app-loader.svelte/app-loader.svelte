@@ -4,7 +4,7 @@
 	import { ProgressRing } from 'fluentui-svelte';
 </script>
 
-<main class="app-loader" aria-busy="true" data-ssgoi-transition="/app/loading">
+<main class="app-loader" aria-busy="true">
 	<img src={logo} alt="" />
 	<ProgressRing indeterminate hideRail size={32} aria-label={m.app_loading()} />
 </main>

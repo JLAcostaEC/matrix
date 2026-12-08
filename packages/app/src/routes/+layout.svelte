@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { getLocaleForUrl, getTextDirection, overwriteGetLocale } from '#lib/paraglide/runtime.js';
-	import AppTransitions from '#shared/ui/app-transitions/app-transitions.svelte';
 	import { FluentUISvelte } from 'fluentui-svelte';
 	import { ModeWatcher } from 'mode-watcher';
 	import './app.css';
@@ -25,9 +24,7 @@
 
 <ModeWatcher />
 <FluentUISvelte>
-	<AppTransitions>
-		{@render children()}
-	</AppTransitions>
+	{@render children()}
 </FluentUISvelte>
 
 <style>

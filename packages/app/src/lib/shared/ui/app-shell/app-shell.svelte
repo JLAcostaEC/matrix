@@ -45,8 +45,9 @@
 	import WeatherSunnyRegular from 'fluentui-icons-svelte/WeatherSunnyRegular.svelte';
 	import logo from '#shared/assets/favicon-white.png';
 	import { setMode, userPrefersMode } from 'mode-watcher';
-	import { onMount, type Snippet } from 'svelte';
+	import { onMount } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import type { AppShellProps } from './types.js';
 
 	const compact = new MediaQuery('(max-width: 960px)');
 	const nativeWindow = isTauri() ? getCurrentWindow() : undefined;
@@ -84,16 +85,10 @@
 		hideSideNav = false,
 		minimal = false,
 		activeView = 'dashboard',
+		scrollViewport = $bindable(null),
 		onViewChange,
 		onSignOut
-	}: {
-		children: Snippet;
-		hideSideNav?: boolean;
-		minimal?: boolean;
-		activeView?: 'dashboard' | 'third-parties';
-		onViewChange?: (view: 'dashboard' | 'third-parties') => void;
-		onSignOut?: () => void;
-	} = $props();
+	}: AppShellProps = $props();
 
 	let collapsed = $derived(compact.current);
 	let maximized = $state(false);
@@ -326,7 +321,7 @@
 
 				{@render children()}
 			</AppSurface>
-			<ScrollBar scrollRef={scrollTarget ?? null} />
+			<ScrollBar scrollRef={scrollTarget ?? null} bind:viewportRef={scrollViewport} />
 		{/if}
 	</AppWindow>
 </div>
@@ -377,7 +372,6 @@
 		--fs-accent-fill-default: var(--shell-foreground);
 	}
 	.shell :global(.fs-app-surface) {
-		/* Keep the outgoing SSGOI view anchored to the surface during navigation. */
 		position: relative;
 		background-clip: border-box !important;
 	}

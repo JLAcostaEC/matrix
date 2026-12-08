@@ -34,7 +34,7 @@
 	});
 </script>
 
-<main class="dashboard" data-ssgoi-transition="/app/overview">
+<main class="dashboard">
 	<header class="top">
 		<h1>{m.dashboard()}</h1>
 	</header>
