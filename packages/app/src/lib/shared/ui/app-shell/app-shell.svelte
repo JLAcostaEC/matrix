@@ -99,7 +99,7 @@
 	let maximized = $state(false);
 	let active = $state(true);
 	let windowError = $state(false);
-	let scrollTarget: HTMLElement | null = $state(null);
+	let scrollTarget = $state<HTMLElement>();
 
 	async function runWindowAction(action: () => Promise<unknown>) {
 		try {
@@ -313,7 +313,9 @@
 		{/if}
 
 		{#if minimal}
-			{@render children()}
+			<div class="shell-minimal-content">
+				{@render children()}
+			</div>
 		{:else}
 			<AppSurface bind:ref={scrollTarget}>
 				{#if windowError}
@@ -324,7 +326,7 @@
 
 				{@render children()}
 			</AppSurface>
-			<ScrollBar scrollRef={scrollTarget} />
+			<ScrollBar scrollRef={scrollTarget ?? null} />
 		{/if}
 	</AppWindow>
 </div>
@@ -335,6 +337,14 @@
 		--shell-background: #470e17;
 		--shell-titlebar: transparent;
 		--shell-foreground: #fff;
+	}
+	.shell-minimal-content {
+		position: relative;
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		inline-size: 100%;
+		min-block-size: 0;
 	}
 	.shell :global(.matrix-titlebar),
 	.shell :global(.matrix-nav) {

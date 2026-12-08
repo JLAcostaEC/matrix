@@ -58,15 +58,9 @@
 		statuses
 	} from '../../data/options.js';
 	import { getPartyProfile } from '../../data/party-profile.js';
-	import type {
-		PartyContact,
-		PartyPayment,
-		PartyProfile,
-		PartyProject,
-		PartyRecord
-	} from '../../types/party.js';
+	import type { PartyContact, PartyPayment, PartyProject } from '../../types/party.js';
 	import PartyContactDialog from '../../ui/party-contact-dialog/party-contact-dialog.svelte';
-	import type { PartyDetailProps, PartyEditor, PartyRemoval } from './types.js';
+	import type { PartyDetailProps, PartyEditor } from './types.js';
 
 	const id = $props.id();
 	const panelId = id + '-panel';
@@ -89,7 +83,7 @@
 		{ key: 'telegram', label: m.party_send_telegram }
 	] as const;
 
-	let { record, records, onChange, onBack }: PartyDetailProps = $props();
+	let { record, records, onBack }: PartyDetailProps = $props();
 
 	let activeTab = $state('info');
 	let editor = $state<PartyEditor>();
@@ -123,7 +117,7 @@
 	});
 	let selectedFiles = $state<FileUploaderFile[]>([]);
 	let contactEditor = $state<PartyContact | null | undefined>(undefined);
-	let removal = $state<PartyRemoval>();
+	let removalName = $state('');
 	let mergeTarget = $state('');
 
 	const profile = $derived(getPartyProfile(record));
@@ -150,29 +144,6 @@
 								? m.party_delete()
 								: m.party_remove()
 	);
-	const projectInvalid = $derived(
-		Number(project.progress) < 0 ||
-			Number(project.total) <= 0 ||
-			Number(project.progress) > Number(project.total) ||
-			Boolean(project.start && project.due && project.start > project.due)
-	);
-
-	function upsert<T extends { id: string }>(items: T[], additions: T[]) {
-		const next = new Map(items.map((item) => [item.id, item]));
-		for (const item of additions) next.set(item.id, item);
-		return [...next.values()];
-	}
-
-	function saveProfile(changes: Partial<PartyProfile>, summary: Partial<PartyRecord> = {}) {
-		const next = {
-			...record,
-			...summary,
-			profile: { ...profile, ...changes },
-			updatedAt: Date.now()
-		};
-		onChange(records.map((party) => (party.id === record.id ? next : party)));
-	}
-
 	function editInfo() {
 		const { name, type, legalType, status } = record;
 		const { nature, country, currency, address, privateNote } = profile;
@@ -202,82 +173,9 @@
 		editor = 'project';
 	}
 
-	function askRemoval(name: string, run: () => void) {
-		removal = { name, run };
+	function askRemoval(name: string) {
+		removalName = name;
 		editor = 'remove';
-	}
-
-	function mergeRecords() {
-		const target = records.find((party) => party.id === mergeTarget && party.id !== record.id);
-		if (!target) return;
-
-		const destination = getPartyProfile(target);
-		const merged = {
-			...destination,
-			contacts: upsert(destination.contacts, profile.contacts),
-			payments: upsert(destination.payments, profile.payments),
-			documents: upsert(destination.documents, profile.documents),
-			projects: upsert(destination.projects, profile.projects)
-		};
-		onChange(
-			records
-				.filter((party) => party.id !== record.id)
-				.map((party) =>
-					party.id === target.id ? { ...party, profile: merged, updatedAt: Date.now() } : party
-				)
-		);
-		onBack();
-	}
-
-	function submit(event: SubmitEvent) {
-		event.preventDefault();
-
-		switch (editor) {
-			case 'info': {
-				const { name, type, legalType, status, ...fields } = info;
-				if (!name.trim()) return;
-				saveProfile(fields, { name: name.trim(), type, legalType, status });
-				break;
-			}
-			case 'payment':
-				saveProfile({ payments: upsert(profile.payments, [{ ...payment }]) });
-				break;
-			case 'project':
-				if (projectInvalid) return;
-				saveProfile({
-					projects: upsert(profile.projects, [
-						{ ...project, progress: Number(project.progress), total: Number(project.total) }
-					])
-				});
-				break;
-			case 'documents':
-				saveProfile({
-					documents: [
-						...profile.documents,
-						...selectedFiles.map((file) => ({
-							id: crypto.randomUUID(),
-							name: file.name,
-							size: file.size,
-							date: Date.now(),
-							owner: record.owner,
-							file
-						}))
-					]
-				});
-				break;
-			case 'remove':
-				removal?.run();
-				break;
-			case 'delete':
-				onChange(records.filter((party) => party.id !== record.id));
-				onBack();
-				break;
-			case 'merge':
-				mergeRecords();
-				break;
-		}
-
-		editor = undefined;
 	}
 
 	function download(file: File) {
@@ -337,7 +235,7 @@
 	</div>
 {/snippet}
 
-{#snippet actions(name: string, remove: () => void, edit?: () => void, file?: File)}
+{#snippet actions(name: string, edit?: () => void, file?: File)}
 	<div class="row-actions">
 		{#if edit}
 			<Button appearance="subtle" aria-label={m.party_edit_item({ name })} onclick={edit}>
@@ -356,7 +254,7 @@
 		<Button
 			appearance="subtle"
 			aria-label={m.party_remove_item({ name })}
-			onclick={() => askRemoval(name, remove)}
+			onclick={() => askRemoval(name)}
 		>
 			<DeleteRegular width="1em" aria-hidden="true" />
 		</Button>
@@ -470,14 +368,7 @@
 								<TableCell>{contact.phone}</TableCell>
 								<TableCell>{contact.email}</TableCell>
 								<TableCell>
-									{@render actions(
-										contact.name,
-										() =>
-											saveProfile({
-												contacts: profile.contacts.filter(({ id }) => id !== contact.id)
-											}),
-										() => (contactEditor = contact)
-									)}
+									{@render actions(contact.name, () => (contactEditor = contact))}
 								</TableCell>
 							</TableRow>
 						{/each}
@@ -508,14 +399,7 @@
 								<TableCell>{item.swift || '—'}</TableCell>
 								<TableCell>{item.email || '—'}</TableCell>
 								<TableCell>
-									{@render actions(
-										item.number,
-										() =>
-											saveProfile({
-												payments: profile.payments.filter(({ id }) => id !== item.id)
-											}),
-										() => editPayment(item)
-									)}
+									{@render actions(item.number, () => editPayment(item))}
 								</TableCell>
 							</TableRow>
 						{/each}
@@ -545,15 +429,7 @@
 								<TableCell>{optionLabel(owners, document.owner)}</TableCell>
 								<TableCell>{dateFormat.format(document.date)}</TableCell>
 								<TableCell>
-									{@render actions(
-										document.name,
-										() =>
-											saveProfile({
-												documents: profile.documents.filter(({ id }) => id !== document.id)
-											}),
-										undefined,
-										document.file
-									)}
+									{@render actions(document.name, undefined, document.file)}
 								</TableCell>
 							</TableRow>
 						{/each}
@@ -588,14 +464,7 @@
 								<TableCell>{optionLabel(owners, item.supervisor) || '—'}</TableCell>
 								<TableCell>{displayDate(item.start)} / {displayDate(item.due)}</TableCell>
 								<TableCell>
-									{@render actions(
-										item.name,
-										() =>
-											saveProfile({
-												projects: profile.projects.filter(({ id }) => id !== item.id)
-											}),
-										() => editProject(item)
-									)}
+									{@render actions(item.name, () => editProject(item))}
 								</TableCell>
 							</TableRow>
 						{/each}
@@ -618,18 +487,10 @@
 									label={m.party_default_payment()}
 									options={paymentPlans}
 									value={profile.preferences.paymentPlan}
-									onchange={(paymentPlan) =>
-										saveProfile({ preferences: { ...profile.preferences, paymentPlan } })}
 								/>
 								<ToggleSwitch
 									label={m.party_tax_exempt()}
-									bind:checked={
-										() => profile.preferences.taxExempt,
-										(taxExempt) =>
-											saveProfile({
-												preferences: { ...profile.preferences, taxExempt: Boolean(taxExempt) }
-											})
-									}
+									checked={profile.preferences.taxExempt}
 								/>
 							</div>
 						</Expander>
@@ -642,16 +503,7 @@
 						>
 							<div class="settings-body">
 								{#each notificationFields as field (field.key)}
-									<ToggleSwitch
-										label={field.label()}
-										bind:checked={
-											() => profile.preferences[field.key],
-											(checked) =>
-												saveProfile({
-													preferences: { ...profile.preferences, [field.key]: Boolean(checked) }
-												})
-										}
-									/>
+									<ToggleSwitch label={field.label()} checked={profile.preferences[field.key]} />
 								{/each}
 							</div>
 						</Expander>
@@ -686,10 +538,6 @@
 	<PartyContactDialog
 		partyName={record.name}
 		contact={contactEditor}
-		onSave={(contacts) => {
-			saveProfile({ contacts: upsert(profile.contacts, contacts) });
-			contactEditor = undefined;
-		}}
 		onClose={() => (contactEditor = undefined)}
 	/>
 {/if}
@@ -701,9 +549,9 @@
 			if (!open) editor = undefined;
 		}}
 	>
-		<DialogSurface class="party-detail-editor">
+		<DialogSurface class="party-detail-editor" onclose={() => (editor = undefined)}>
 			<DialogTitle as="h2">{editorTitle}</DialogTitle>
-			<form onsubmit={submit}>
+			<form method="dialog" novalidate>
 				<DialogContent>
 					{#if editor === 'info'}
 						<div class="editor-fields">
@@ -778,7 +626,6 @@
 							<FormField label={m.party_start_date()} type="date" bind:value={project.start} />
 							<FormField label={m.party_due_date()} type="date" bind:value={project.due} />
 						</div>
-						{#if projectInvalid}<p role="status">{m.party_review()}</p>{/if}
 					{:else if editor === 'documents'}
 						<FileUploader
 							multiple
@@ -798,8 +645,8 @@
 								dismiss: m.party_close()
 							}}
 						/>
-					{:else if editor === 'remove' && removal}
-						<p>{m.party_remove_item_confirm({ name: removal.name })}</p>
+					{:else if editor === 'remove'}
+						<p>{m.party_remove_item_confirm({ name: removalName })}</p>
 					{:else if editor === 'delete'}
 						<p>{m.party_delete_confirm({ name: record.name })}</p>
 					{:else if editor === 'merge'}
@@ -817,8 +664,7 @@
 						type="submit"
 						appearance="accent"
 						disabled={(editor === 'documents' && !selectedFiles.length) ||
-							(editor === 'merge' && !mergeTarget) ||
-							(editor === 'project' && projectInvalid)}
+							(editor === 'merge' && !mergeTarget)}
 						class={editor === 'delete' || editor === 'remove' ? 'critical' : undefined}
 					>
 						{editor === 'delete'
@@ -847,12 +693,6 @@
 	}
 	.workspace {
 		min-width: 0;
-	}
-	.workspace :global(.party-tab-list) {
-		/* Keep the active tab's foot visible where the strip meets the card. */
-		overflow-x: auto;
-		padding-block-end: 2px;
-		margin-block-end: -2px;
 	}
 	.party-detail :global(.party-detail-card) {
 		min-width: 0;

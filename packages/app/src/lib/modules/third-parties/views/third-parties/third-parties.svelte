@@ -29,10 +29,9 @@
 
 	const pageSizes = [10, 25, 50];
 	const id = $props.id();
-	let { records = $bindable() }: ThirdPartiesProps = $props();
+	let { records }: ThirdPartiesProps = $props();
 	let pageSize = $state('50');
 	let page = $state(1);
-	let created = $state(false);
 	let selectedPartyId = $state<string>();
 
 	const dateFormatter = $derived(new Intl.DateTimeFormat(getLocale(), { dateStyle: 'short' }));
@@ -72,12 +71,6 @@
 		void pageSize;
 		page = 1;
 	});
-
-	function register(record: PartyRecord) {
-		records = [record, ...records];
-		page = 1;
-		created = true;
-	}
 </script>
 
 {#snippet partyTable(rows: readonly PartyRecord[], headingId: string, recent = false)}
@@ -142,12 +135,7 @@
 {#if selectedParty}
 	<main class="detail" data-ssgoi-transition="/app/third-party-detail">
 		{#key selectedParty.id}
-			<PartyDetail
-				record={selectedParty}
-				{records}
-				onChange={(next) => (records = next)}
-				onBack={() => (selectedPartyId = undefined)}
-			/>
+			<PartyDetail record={selectedParty} {records} onBack={() => (selectedPartyId = undefined)} />
 		{/key}
 	</main>
 {:else}
@@ -191,10 +179,9 @@
 							<DropdownSelectOption value={String(size)}>{size}</DropdownSelectOption>
 						{/each}
 					</DropdownSelect>
-					<NewPartyDialog onRegister={register} />
+					<NewPartyDialog />
 				</div>
 			</header>
-			{#if created}<p class="success" role="status">{m.party_created()}</p>{/if}
 			<Card orientation="vertical" class="dashboard-card records-card">
 				{@render partyTable(visible, `${id}-records`)}
 				{#if pageCount > 1}
@@ -310,10 +297,6 @@
 	.pagination {
 		flex-wrap: wrap;
 		justify-content: flex-end;
-	}
-	.success {
-		margin: 0;
-		color: var(--fs-system-success);
 	}
 	footer {
 		display: flex;

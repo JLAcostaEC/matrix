@@ -25,12 +25,10 @@
 	let {
 		partyName,
 		contact,
-		onSave,
 		onClose
 	}: {
 		partyName: string;
 		contact: PartyContact | null;
-		onSave: (contacts: PartyContact[]) => void;
 		onClose: () => void;
 	} = $props();
 
@@ -50,11 +48,6 @@
 			files: []
 		};
 	}
-
-	function submit(event: SubmitEvent) {
-		event.preventDefault();
-		onSave($state.snapshot(drafts).map((draft) => ({ ...draft, name: draft.name.trim() })));
-	}
 </script>
 
 <Dialog
@@ -63,9 +56,9 @@
 		if (!open) onClose();
 	}}
 >
-	<DialogSurface class="party-contact-dialog">
+	<DialogSurface class="party-contact-dialog" onclose={onClose}>
 		<DialogTitle as="h2">{m.party_contact_dialog()}</DialogTitle>
-		<form onsubmit={submit}>
+		<form method="dialog" novalidate>
 			<DialogContent>
 				<p class="hint">{m.party_contact_dialog_hint({ name: partyName })}</p>
 				<div class="drafts">

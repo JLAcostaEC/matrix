@@ -1,4 +1,4 @@
-import type { PartyDraft } from '../data/party-schema.js';
+import type { PartyDraft } from '../data/party-draft.js';
 import type { FileUploaderFile } from 'fluentui-svelte';
 
 export type PartyRecord = Pick<

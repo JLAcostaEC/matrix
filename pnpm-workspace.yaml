@@ -8,6 +8,7 @@ engineStrict: true
 minimumReleaseAgeExclude:
   - '@cloudflare/workers-oauth-provider@1.4.0'
   - '@sveltejs/adapter-cloudflare@9.0.1'
+  - 'fluentui-svelte'
 permissions:
   '@sveltejs/vite-devtools-svelte':
     skills: [vite-devtools-svelte-perf-audit, vite-devtools-svelte-perf-fix]

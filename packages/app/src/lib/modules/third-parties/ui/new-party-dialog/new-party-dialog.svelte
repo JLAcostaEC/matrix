@@ -16,9 +16,7 @@
 		// ScrollBar,
 		type FileUploaderFile
 	} from 'fluentui-svelte';
-	import { tick, type Snippet } from 'svelte';
-	import { defaults, superForm } from 'sveltekit-superforms';
-	import { zod, zodClient } from 'sveltekit-superforms/adapters/zod4';
+	import type { Snippet } from 'svelte';
 	import {
 		accountTypes,
 		banks,
@@ -33,8 +31,7 @@
 		partyTypes,
 		statuses
 	} from '../../data/options.js';
-	import { emptyAccount, partySchema } from '../../data/party-schema.js';
-	import type { NewPartyDialogProps } from './types.js';
+	import { emptyAccount, initialPartyDraft } from '../../data/party-draft.js';
 
 	const logoTypes = '.png,.jpg,.jpeg,.webp';
 	const uploaderLabels = {
@@ -52,62 +49,15 @@
 		{ key: 'youtube', label: m.party_youtube }
 	] as const;
 
-	let { onRegister }: NewPartyDialogProps = $props();
 	let open = $state(false);
-	let formElement = $state<HTMLFormElement>();
+	let draft = $state({ ...initialPartyDraft });
 	let logoFiles = $state<FileUploaderFile[]>([]);
 	let documents = $state<FileUploaderFile[]>([]);
-	let invalidSubmission = $state(false);
-	// let scrollTarget = $state<HTMLElement>(null);
-
-	const { form, errors, constraints, message, enhance, reset } = superForm(
-		defaults(zod(partySchema)),
-		{
-			SPA: true,
-			dataType: 'json',
-			validators: zodClient(partySchema),
-			applyAction: false,
-			invalidateAll: false,
-			resetForm: false,
-			onUpdate({ form: result }) {
-				invalidSubmission = !result.valid;
-				if (!result.valid) {
-					result.message = m.party_review();
-					return;
-				}
-
-				const details = result.data;
-				onRegister({
-					id: crypto.randomUUID(),
-					name: details.name,
-					identifier: details.identifier,
-					type: details.type,
-					legalType: details.legalType,
-					status: details.status,
-					owner: details.owner,
-					updatedAt: Date.now(),
-					details,
-					logo: logoFiles[0],
-					documents: [...documents]
-				});
-				open = false;
-			},
-			async onUpdated({ form: result }) {
-				if (result.valid || !invalidSubmission) return;
-				await tick();
-				const firstInvalid = formElement?.querySelector<HTMLElement>('[aria-invalid="true"]');
-				const section = firstInvalid?.closest('details');
-				if (section) section.open = true;
-				firstInvalid?.focus();
-			}
-		}
-	);
 
 	function openDrawer() {
-		reset();
+		draft = { ...initialPartyDraft, accounts: [] };
 		logoFiles = [];
 		documents = [];
-		invalidSubmission = false;
 		open = true;
 	}
 </script>
@@ -128,14 +78,8 @@
 <Drawer bind:open position="end" size="38rem" floating class="party-registration-drawer">
 	<DrawerHeader title={m.party_new()} closeLabel={m.party_close()} />
 	{#if open}
-		<form bind:this={formElement} method="POST" use:enhance novalidate>
-			<DrawerBody
-				class="party-content"
-				role="region"
-				// bind:ref={scrollTarget}
-				aria-label={m.party_new()}
-				tabindex={0}
-			>
+		<form method="dialog" novalidate>
+			<DrawerBody class="party-content" role="region" aria-label={m.party_new()} tabindex={0}>
 				<div class="logo">
 					<Avatar name="" file={logoFiles[0]} size={108} decorative />
 					<FileUploader
@@ -157,102 +101,67 @@
 				<div class="form-sections">
 					{#snippet information()}
 						<div class="fields">
-							<FormField
-								name="name"
-								constraints={$constraints.name}
-								errors={$errors.name}
-								label={m.party_name()}
-								bind:value={$form.name}
-								required
-							/>
+							<FormField name="name" label={m.party_name()} bind:value={draft.name} required />
 							<FormField
 								name="legalType"
-								constraints={$constraints.legalType}
-								errors={$errors.legalType}
 								label={m.party_legal_type()}
 								options={legalTypes}
-								bind:value={$form.legalType}
+								bind:value={draft.legalType}
 								required
 							/>
 							<FormField
 								name="identifierType"
-								constraints={$constraints.identifierType}
-								errors={$errors.identifierType}
 								label={m.party_id_type()}
 								options={identifiers}
-								bind:value={$form.identifierType}
+								bind:value={draft.identifierType}
 								required
 							/>
 							<FormField
 								name="identifier"
-								constraints={$constraints.identifier}
-								errors={$errors.identifier}
-								label={optionLabel(identifiers, $form.identifierType)}
-								bind:value={$form.identifier}
+								label={optionLabel(identifiers, draft.identifierType)}
+								bind:value={draft.identifier}
 								required
 							/>
 							<FormField
 								name="status"
-								constraints={$constraints.status}
-								errors={$errors.status}
 								label={m.party_status()}
 								options={statuses}
-								bind:value={$form.status}
+								bind:value={draft.status}
 								required
 							/>
 							<FormField
 								name="type"
-								constraints={$constraints.type}
-								errors={$errors.type}
 								label={m.party_type()}
 								options={partyTypes}
-								bind:value={$form.type}
+								bind:value={draft.type}
 								required
-								onchange={(value) => {
-									if (value !== 'supplier') $form.accounts = [];
-								}}
 							/>
 							<FormField
 								name="country"
-								constraints={$constraints.country}
-								errors={$errors.country}
 								label={m.party_country()}
 								options={countries}
-								bind:value={$form.country}
+								bind:value={draft.country}
 								required
 							/>
 							<FormField
 								name="region"
-								constraints={$constraints.region}
-								errors={$errors.region}
 								label={m.party_region()}
-								bind:value={$form.region}
+								bind:value={draft.region}
 								required
 							/>
-							<FormField
-								name="city"
-								constraints={$constraints.city}
-								errors={$errors.city}
-								label={m.party_city()}
-								bind:value={$form.city}
-								required
-							/>
+							<FormField name="city" label={m.party_city()} bind:value={draft.city} required />
 							<FormField
 								name="postalCode"
-								constraints={$constraints.postalCode}
-								errors={$errors.postalCode}
 								label={m.party_postal_code()}
-								bind:value={$form.postalCode}
+								bind:value={draft.postalCode}
 								required
 							/>
 							<div class="wide">
 								<FormField
 									name="address"
-									constraints={$constraints.address}
-									errors={$errors.address}
 									required={false}
 									label={m.party_address()}
-									bind:value={$form.address}
+									bind:value={draft.address}
 									multiline
 								/>
 							</div>
@@ -260,15 +169,15 @@
 					{/snippet}
 					{@render section(m.party_info(), m.party_info_hint(), information)}
 
-					{#if $form.type === 'supplier'}
+					{#if draft.type === 'supplier'}
 						{#snippet payments()}
-							{#each $form.accounts as account, index (account.id)}
+							{#each draft.accounts as account, index (account.id)}
 								<div class="account">
 									<Button
 										class="remove-account"
 										appearance="subtle"
 										onclick={() =>
-											($form.accounts = $form.accounts.filter((item) => item.id !== account.id))}
+											(draft.accounts = draft.accounts.filter((item) => item.id !== account.id))}
 									>
 										<DismissRegular width="1em" aria-hidden="true" />
 										{m.party_remove_account()}
@@ -276,37 +185,29 @@
 									<div class="fields">
 										<FormField
 											name={`accounts[${index}].bank`}
-											constraints={$constraints.accounts?.bank}
-											errors={$errors.accounts?.[index]?.bank}
 											label={m.party_bank()}
 											options={banks}
-											bind:value={$form.accounts[index].bank}
+											bind:value={draft.accounts[index].bank}
 											required
 										/>
 										<FormField
 											name={`accounts[${index}].type`}
-											constraints={$constraints.accounts?.type}
-											errors={$errors.accounts?.[index]?.type}
 											label={m.party_account_type()}
 											options={accountTypes}
-											bind:value={$form.accounts[index].type}
+											bind:value={draft.accounts[index].type}
 											required
 										/>
 										<FormField
 											name={`accounts[${index}].number`}
-											constraints={$constraints.accounts?.number}
-											errors={$errors.accounts?.[index]?.number}
 											label={m.party_account_number()}
-											bind:value={$form.accounts[index].number}
+											bind:value={draft.accounts[index].number}
 											required
 										/>
 										<FormField
 											name={`accounts[${index}].email`}
-											constraints={$constraints.accounts?.email}
-											errors={$errors.accounts?.[index]?.email}
 											label={m.party_account_email()}
 											type="email"
-											bind:value={$form.accounts[index].email}
+											bind:value={draft.accounts[index].email}
 											required
 										/>
 									</div>
@@ -315,8 +216,8 @@
 							<Button
 								appearance="standard"
 								onclick={() =>
-									($form.accounts = [
-										...$form.accounts,
+									(draft.accounts = [
+										...draft.accounts,
 										{ ...emptyAccount, id: crypto.randomUUID() }
 									])}
 							>
@@ -330,48 +231,38 @@
 						<div class="fields">
 							<FormField
 								name="emails"
-								constraints={$constraints.emails}
-								errors={$errors.emails}
 								required={false}
 								label={m.party_emails()}
 								hint={m.party_emails_hint()}
-								bind:value={$form.emails}
+								bind:value={draft.emails}
 							/>
 							<FormField
 								name="website"
-								constraints={$constraints.website}
-								errors={$errors.website}
 								required={false}
 								label={m.party_website()}
 								type="url"
-								bind:value={$form.website}
+								bind:value={draft.website}
 							/>
 							<FormField
 								name="phone"
-								constraints={$constraints.phone}
-								errors={$errors.phone}
 								required={false}
 								label={m.party_phone()}
 								type="tel"
-								bind:value={$form.phone}
+								bind:value={draft.phone}
 							/>
 							<FormField
 								name="whatsapp"
-								constraints={$constraints.whatsapp}
-								errors={$errors.whatsapp}
 								required={false}
 								label={m.party_whatsapp()}
 								type="tel"
-								bind:value={$form.whatsapp}
+								bind:value={draft.whatsapp}
 							/>
 							{#each socialFields as field (field.key)}
 								<FormField
 									name={field.key}
-									constraints={$constraints[field.key]}
-									errors={$errors[field.key]}
 									required={false}
 									label={field.label()}
-									bind:value={$form[field.key]}
+									bind:value={draft[field.key]}
 								/>
 							{/each}
 						</div>
@@ -400,41 +291,33 @@
 						<div class="fields">
 							<FormField
 								name="currency"
-								constraints={$constraints.currency}
-								errors={$errors.currency}
 								label={m.party_currency()}
 								options={currencies}
-								bind:value={$form.currency}
+								bind:value={draft.currency}
 								required
 							/>
 							<FormField
 								name="owner"
-								constraints={$constraints.owner}
-								errors={$errors.owner}
 								label={m.party_owner()}
 								options={owners}
-								bind:value={$form.owner}
+								bind:value={draft.owner}
 								required
 							/>
 							<div class="wide">
 								<FormField
 									name="publicNote"
-									constraints={$constraints.publicNote}
-									errors={$errors.publicNote}
 									required={false}
 									label={m.party_public_note()}
-									bind:value={$form.publicNote}
+									bind:value={draft.publicNote}
 									multiline
 								/>
 							</div>
 							<div class="wide">
 								<FormField
 									name="privateNote"
-									constraints={$constraints.privateNote}
-									errors={$errors.privateNote}
 									required={false}
 									label={m.party_private_note()}
-									bind:value={$form.privateNote}
+									bind:value={draft.privateNote}
 									multiline
 								/>
 							</div>
@@ -444,9 +327,6 @@
 				</div>
 			</DrawerBody>
 
-			{#if $message}
-				<p class="error form-error" role="alert">{$message}</p>
-			{/if}
 			<DrawerFooter class="party-actions">
 				<Button type="submit" appearance="accent">{m.party_register()}</Button>
 				<Button type="button" appearance="standard" onclick={() => (open = false)}>
@@ -456,20 +336,6 @@
 		</form>
 	{/if}
 </Drawer>
-
-<!-- 
-For some reason we are getting Scroll Lag 
-issues here (maybe due to OverlayScrollbars 
-incompatibility with <dialog> elements 
-[Not verified yet])
-
-Also scrollTarget variable is commented and binding removed from <DrawerContent>
-
-<ScrollBar
-	scrollRef={scrollTarget}
-	viewportAttributes={{ 'data-party-viewport': '', 'aria-label': m.party_new() }}
-/> 
--->
 
 <style>
 	form {
@@ -524,14 +390,6 @@ Also scrollTarget variable is commented and binding removed from <DrawerContent>
 	}
 	.account :global(.remove-account) {
 		justify-self: end;
-	}
-	.error {
-		margin: 0;
-		color: var(--fs-system-critical);
-		font-size: 12px;
-	}
-	.form-error {
-		padding: 8px 24px 0;
 	}
 	@media (max-width: 500px) {
 		.logo {

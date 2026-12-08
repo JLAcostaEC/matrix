@@ -119,7 +119,7 @@
 	{#if invalid || hint || message}
 		<span id={feedbackId} class="feedback">
 			{#if errors?.length}
-				{#each errors as error}
+				{#each errors as error, index (index)}
 					<span class="error">{error}</span>
 				{/each}
 			{:else if hint}

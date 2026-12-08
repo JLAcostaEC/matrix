@@ -11,7 +11,7 @@ and plain event attributes (`onclick`), so write consumer code the same way: no 
 The styles rely on CSS that only Chromium ships today (`field-sizing`, unprefixed `mask`, `backdrop-filter`). In
 Firefox and Safari some visuals degrade; behaviour and accessibility do not.
 
-Written for fluentui-svelte `0.8.2`. When the installed version (`node_modules/fluentui-svelte/package.json`)
+Written for fluentui-svelte `0.9.1`. When the installed version (`node_modules/fluentui-svelte/package.json`)
 differs, the guides inside `node_modules` win.
 
 ## Before writing code
@@ -314,6 +314,7 @@ optional `TitleBar` across the top, an optional `SideNav` and the `AppSurface` t
 | Status message                                         | `InfoBar`                                                                    |
 | Teach a feature, guided tour                           | `TeachingTip` + `TeachingTipHeader` (`bind:open`, `target`, `step`)          |
 | App frame with title bar and side navigation           | `AppWindow` + `TitleBar` + `SideNav` + `AppSurface`                          |
+| Render content out of a clipped or stacked container   | `Portal` (`mountNode` element or selector, `document.body` by default)       |
 | Icon-only commands in a menu (cut, copy, paste)        | `MenuCommandBar` + `MenuCommandBarItem` inside a `MenuList`                  |
 
 `DropdownSelect` styles the native `<select>` with `appearance: base-select`. That needs Chrome or Edge 135+ or
@@ -390,6 +391,7 @@ Folder, exports, status (only when the API may still change) and summary. Read
 - `persona`: `Persona`. A visual representation of a person combining an avatar, presence, and up to three lines of text.
 - `pill-button`: `PillButton`. A checkbox styled as a Fluent pill, with native form submission, validation and reset.
 - `pips-pager`: `PipsPager`. A row of dots that shows the current page and moves between pages.
+- `portal`: `Portal`. Renders its content in another element of the document, document.body by default, out of the overflow and stacking context of the place it is declared in.
 - `progress-bar`: `ProgressBar`. A horizontal progress indicator that shows determinate or indeterminate progress, with paused and error states.
 - `progress-ring`: `ProgressRing`. A circular progress indicator that shows determinate or indeterminate progress, with paused and error states.
 - `radio-button`: `RadioButton`. A control for choosing a single option from a set of mutually exclusive choices.
